@@ -32,6 +32,28 @@ test('waits for nested tasks', async () => {
   equal(track, 'ab')
 })
 
+test('ignores repeated completion of the same task', async () => {
+  let endFirst = startTask()
+  let endSecond = startTask()
+  let finished = false
+  let waiting = allTasks().then(() => {
+    finished = true
+  })
+
+  try {
+    endFirst()
+    endFirst()
+    await Promise.resolve()
+    equal(finished, false)
+
+    endSecond()
+    await waiting
+    equal(finished, true)
+  } finally {
+    cleanTasks()
+  }
+})
+
 test('ignores completions from before cleanTasks', async () => {
   let endOldTask = startTask()
   cleanTasks()
