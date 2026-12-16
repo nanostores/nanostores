@@ -15,13 +15,12 @@ export function listenKeys($store, keys, listener) {
                 : pathChanged(key))
           )
         : keysSet.has(changed) ||
-          (typeof changed === 'string' &&
+          (!$store.eqKey &&
+            typeof changed === 'string' &&
             (keysSet.has(changed.split(/\.|\[/)[0]) ||
               // In a deep map, setKey('a', ...) or removing an array item
               // can change a watched 'a.b' or 'list[1]' too
-              (!$store.eqKey &&
-                oldValue !== undefined &&
-                keys.some(pathChanged))))
+              (oldValue !== undefined && keys.some(pathChanged))))
     ) {
       listener(value, oldValue, changed)
     }

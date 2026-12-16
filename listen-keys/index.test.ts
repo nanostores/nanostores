@@ -30,6 +30,28 @@ test('listen for specific keys', () => {
   deepStrictEqual(events, ['2 2', '3 2'])
 })
 
+for (let key of ['profile.name', 'profile[0]'] as const) {
+  test(`treats ${key} as a literal key in a flat map`, () => {
+    let $store = map({ profile: 1, 'profile.name': 1, 'profile[0]': 1 })
+    let profileCalls = 0
+    let literalCalls = 0
+    listenKeys($store, ['profile'], () => {
+      profileCalls += 1
+    })
+    listenKeys($store, [key], () => {
+      literalCalls += 1
+    })
+
+    $store.setKey(key, 2)
+    equal(profileCalls, 0)
+    equal(literalCalls, 1)
+
+    $store.setKey('profile', 2)
+    equal(profileCalls, 1)
+    equal(literalCalls, 1)
+  })
+}
+
 test('does not fire when whole-store set leaves watched keys unchanged', () => {
   let events: string[] = []
   let $store = map({ a: 1, b: 2, c: 3 })
