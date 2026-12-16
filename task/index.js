@@ -4,9 +4,11 @@ let resolves = []
 
 export function startTask() {
   let id = taskId
+  let ended = false
   tasks += 1
   return () => {
-    if (id !== taskId) return
+    if (ended || id !== taskId) return
+    ended = true
     tasks -= 1
     if (tasks === 0) {
       let prevResolves = resolves
