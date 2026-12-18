@@ -1,4 +1,4 @@
-import { deepStrictEqual, equal } from 'node:assert'
+import { deepStrictEqual, equal, throws } from 'node:assert'
 import { test } from 'node:test'
 
 import { batch, deepMap, listenKeys, map, subscribeKeys } from '../index.js'
@@ -218,6 +218,24 @@ test('can subscribe to changes and call listener immediately', () => {
   unbind()
   $store.setKey('a', 4)
   deepStrictEqual(events, ['1 1', '2 2', '3 2'])
+})
+
+test('does not keep the listener when the initial subscribeKeys call throws', () => {
+  let $store = map({ a: 1, b: 1 })
+  let error = new Error('initial listener failed')
+  let calls = 0
+
+  throws(
+    () =>
+      subscribeKeys($store, ['a'], () => {
+        calls += 1
+        throw error
+      }),
+    thrown => thrown === error
+  )
+  equal($store.lc, 0)
+  $store.setKey('a', 2)
+  equal(calls, 1)
 })
 
 

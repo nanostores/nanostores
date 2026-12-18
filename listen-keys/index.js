@@ -29,6 +29,11 @@ export function listenKeys($store, keys, listener) {
 
 export function subscribeKeys($store, keys, listener) {
   let unbind = listenKeys($store, keys, listener)
-  listener($store.value)
+  try {
+    listener($store.value)
+  } catch (e) {
+    unbind()
+    throw e
+  }
   return unbind
 }

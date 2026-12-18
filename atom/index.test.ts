@@ -1,5 +1,5 @@
 import FakeTimers from '@sinonjs/fake-timers'
-import { deepStrictEqual, equal } from 'node:assert'
+import { deepStrictEqual, equal, throws } from 'node:assert'
 import { test } from 'node:test'
 
 import {
@@ -207,6 +207,26 @@ test('can subscribe to changes and call listener immediately', () => {
   unbind()
   clock.runAll()
   deepStrictEqual(events, ['initial', 'new', 'destroy'])
+})
+
+test('does not keep the listener when the initial subscribe call throws', () => {
+  let $store = atom(1)
+  let error = new Error('initial listener failed')
+  let calls = 0
+  let keep = $store.listen(() => {})
+
+  throws(
+    () =>
+      $store.subscribe(() => {
+        calls += 1
+        throw error
+      }),
+    thrown => thrown === error
+  )
+  equal($store.lc, 1)
+  $store.set(2)
+  equal(calls, 1)
+  keep()
 })
 
 test('supports starting store again', () => {
