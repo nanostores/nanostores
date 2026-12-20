@@ -1,7 +1,7 @@
 {
   "name": "nanostores",
   "version": "1.5.5",
-  "description": "A tiny (351 bytes) state manager for React/Preact/Vue/Svelte with many atomic tree-shakable stores",
+  "description": "A tiny (356 bytes) state manager for React/Preact/Vue/Svelte with many atomic tree-shakable stores",
   "keywords": [
     "preact",
     "react",
@@ -59,14 +59,14 @@
       "import": {
         "./index.js": "{ atom }"
       },
-      "limit": "351 B"
+      "limit": "356 B"
     },
     {
       "name": "Popular Set",
       "import": {
         "./index.js": "{ map, computed }"
       },
-      "limit": "844 B"
+      "limit": "848 B"
     }
   ],
   "engines": {

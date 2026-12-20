@@ -33,11 +33,11 @@ let drainQueue = () => {
         listenerQueue[i + 3]
       )
     } catch (e) {
-      thrown = e
+      thrown = [e]
     }
   }
   listenerQueue.length = lqIndex = 0
-  if (thrown) throw thrown
+  if (thrown) throw thrown[0]
 }
 
 export const batch = fn => {
