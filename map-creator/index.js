@@ -17,7 +17,7 @@ export function mapCreator(init) {
       let destroy
       if (init) destroy = init(store, id, ...args)
       return () => {
-        delete Creator.cache[id]
+        if (Creator.cache[id] === store) delete Creator.cache[id]
         if (destroy) destroy()
       }
     })

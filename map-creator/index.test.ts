@@ -67,3 +67,32 @@ test('rejects object prototype IDs', () => {
     throws(() => User(id), { message: id })
   }
 })
+
+test('does not evict a cached store when a separate store with the same ID is destroyed', () => {
+  let User = mapCreator()
+  let cached = User('1')
+  let separate = User.build('1')
+  cached.listen(() => {})
+  separate.listen(() => {})
+
+  notEqual(cached, separate)
+  cleanStores(separate)
+  equal(User('1'), cached)
+  cleanStores(User)
+})
+
+test('does not evict a replacement store when an old instance is destroyed again', () => {
+  let User = mapCreator()
+  let first = User('1')
+  first.listen(() => {})
+  cleanStores(first)
+
+  let replacement = User('1')
+  replacement.listen(() => {})
+  notEqual(replacement, first)
+
+  first.listen(() => {})
+  cleanStores(first)
+  equal(User('1'), replacement)
+  cleanStores(User)
+})
