@@ -4,8 +4,14 @@ export const effect = (stores, callback) => {
   let unbinds = []
   let lastRunUnbind
 
+  let runCleanup = () => {
+    let cleanup = lastRunUnbind
+    lastRunUnbind = undefined
+    cleanup && cleanup()
+  }
+
   let run = () => {
-    lastRunUnbind && lastRunUnbind()
+    runCleanup()
 
     let values = stores.map(store => store.get())
     lastRunUnbind = callback(...values)
@@ -21,6 +27,6 @@ export const effect = (stores, callback) => {
 
   return () => {
     unbinds.forEach(unbind => unbind())
-    lastRunUnbind && lastRunUnbind()
+    runCleanup()
   }
 }

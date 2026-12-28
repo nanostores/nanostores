@@ -143,3 +143,31 @@ test('Unsubscribes earlier sources when a later subscription throws', ctx => {
   first.set(1)
   strictEqual(callback.mock.calls.length, 0)
 })
+
+test('Calls cleanup only once on repeated unsubscribe', ctx => {
+  let { effectCleanupMock, unbind } = createTestData(ctx)
+
+  unbind()
+  unbind()
+  strictEqual(effectCleanupMock.mock.calls.length, 1)
+})
+
+test('Does not repeat cleanup when the callback throws on update', () => {
+  let $atom = atom(0)
+  let cleanups = 0
+  let error = new Error('effect failed')
+  let unbind = effect($atom, value => {
+    if (value === 1) throw error
+    return () => {
+      cleanups += 1
+    }
+  })
+
+  throws(() => {
+    $atom.set(1)
+  }, thrown => thrown === error)
+  strictEqual(cleanups, 1)
+  unbind()
+  unbind()
+  strictEqual(cleanups, 1)
+})
