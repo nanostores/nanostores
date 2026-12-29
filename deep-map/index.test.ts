@@ -271,6 +271,21 @@ test('does not call listeners on no changes', () => {
   deepStrictEqual(changes, [undefined])
 })
 
+test('does not call listeners when NaN is set again', () => {
+  let $store = deepMap({ nan: Number.NaN })
+
+  let changes: (string | undefined)[] = []
+  $store.listen((value, oldValue, key) => {
+    changes.push(key)
+  })
+
+  $store.setKey('nan', Number.NaN)
+  deepStrictEqual(changes, [])
+  $store.setKey('nan', 0)
+  $store.setKey('nan', -0)
+  deepStrictEqual(changes, ['nan', 'nan'])
+})
+
 test('changes value object reference', () => {
   let $store = deepMap({ a: 0 })
 
