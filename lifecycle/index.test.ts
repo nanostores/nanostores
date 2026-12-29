@@ -1,4 +1,4 @@
-import { deepStrictEqual, equal } from 'node:assert'
+import { deepStrictEqual, equal, throws } from 'node:assert'
 import { test } from 'node:test'
 import { setTimeout } from 'node:timers/promises'
 
@@ -41,6 +41,21 @@ test('has onStart and onStop listeners', () => {
   let unbind = store.listen(() => {})
   unbind()
   deepStrictEqual(events, ['start', 'stop', 'start', 'stop', 'start'])
+})
+
+test('retries onStart after an initializer throws', () => {
+  let store = atom('initial')
+  let error = new Error('initialization failed')
+  let calls = 0
+  onStart(store, () => {
+    calls += 1
+    if (calls === 1) throw error
+    store.set('ready')
+  })
+
+  throws(() => store.get(), thrown => thrown === error)
+  equal(store.get(), 'ready')
+  equal(calls, 2)
 })
 
 test('unbind is a no-op when called more than once', () => {

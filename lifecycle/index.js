@@ -41,8 +41,11 @@ export let onStart = ($store, listener) =>
     $store.listen = arg => {
       if (!$store.lc && !$store.starting) {
         $store.starting = true
-        runListeners()
-        delete $store.starting
+        try {
+          runListeners()
+        } finally {
+          delete $store.starting
+        }
       }
       return originListen(arg)
     }
