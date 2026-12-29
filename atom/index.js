@@ -129,7 +129,12 @@ export const atom = initialValue => {
     },
     subscribe(listener) {
       let unbind = $atom.listen(listener)
-      listener($atom.value)
+      try {
+        listener($atom.value)
+      } catch (error) {
+        unbind()
+        throw error
+      }
       return unbind
     },
     value: initialValue

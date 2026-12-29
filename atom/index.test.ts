@@ -1,5 +1,5 @@
 import FakeTimers from '@sinonjs/fake-timers'
-import { deepStrictEqual, equal } from 'node:assert'
+import { deepStrictEqual, equal, throws } from 'node:assert'
 import { test } from 'node:test'
 
 import {
@@ -55,6 +55,23 @@ test('subscribes', () => {
   deepStrictEqual($store.get(), { some: { path: 2 } })
   equal(calls, 3)
   unbind()
+})
+
+test('unsubscribes when the initial subscribe listener throws', () => {
+  let calls = 0
+  let $store = atom(1)
+  let error = new Error('boom')
+  throws(
+    () =>
+      $store.subscribe(() => {
+        calls += 1
+        throw error
+      }),
+    thrown => thrown === error
+  )
+  equal($store.lc, 0)
+  $store.set(2)
+  equal(calls, 1)
 })
 
 test('has default value', () => {
