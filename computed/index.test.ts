@@ -194,6 +194,30 @@ test('prevents diamond dependency problem 4 (complex)', () => {
   unsubscribe2()
 })
 
+test('retries a computed after its callback throws', () => {
+  let $source = atom(1)
+  let shouldThrow = false
+  let $doubled = computed($source, value => {
+    if (shouldThrow) throw new Error('boom')
+    return value * 2
+  })
+
+  equal($doubled.get(), 2)
+
+  $source.set(2)
+  shouldThrow = true
+  let error
+  try {
+    $doubled.get()
+  } catch (e) {
+    error = e
+  }
+  equal(error.message, 'boom')
+
+  shouldThrow = false
+  equal($doubled.get(), 4)
+})
+
 test('batched diamond fires downstream once with final values', () => {
   let $store1 = atom(0)
   let $store2 = atom(0)
