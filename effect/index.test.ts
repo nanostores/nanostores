@@ -171,3 +171,81 @@ test('Does not repeat cleanup when the callback throws on update', () => {
   unbind()
   strictEqual(cleanups, 1)
 })
+
+test('Replaces and stops the poller after normalizing a saved interval', () => {
+  let $interval = atom(250)
+  let $tick = atom(0)
+  let polls: number[] = []
+
+  let cancel = effect($interval, ms => {
+    if (ms < 1000) {
+      $interval.set(1000)
+      return
+    }
+    return $tick.listen(() => {
+      polls.push(ms)
+    })
+  })
+
+  $tick.set(1)
+  deepStrictEqual(polls, [1000])
+  $interval.set(2000)
+  $tick.set(2)
+  deepStrictEqual(polls, [1000, 2000])
+  cancel()
+  cancel()
+  $interval.set(3000)
+  $tick.set(3)
+  deepStrictEqual(polls, [1000, 2000])
+})
+
+test('Immediately cleans up a superseded run and keeps the nested cleanup', () => {
+  let $value = atom(0)
+  let cleaned: number[] = []
+  let cancel = effect($value, value => {
+    if (value === 0) $value.set(1)
+    return () => {
+      cleaned.push(value)
+    }
+  })
+
+  deepStrictEqual(cleaned, [0])
+  cancel()
+  cancel()
+  deepStrictEqual(cleaned, [0, 1])
+})
+
+test('Cleans up nested setup when the initial run throws', () => {
+  let $value = atom(0)
+  let $tick = atom(0)
+  let error = new Error('initial effect failed')
+
+  throws(() => {
+    effect($value, value => {
+      if (value === 0) {
+        $value.set(1)
+        throw error
+      }
+      return $tick.listen(() => {})
+    })
+  }, thrown => thrown === error)
+  strictEqual($value.lc, 0)
+  strictEqual($tick.lc, 0)
+})
+
+test('Cleans up a run that cancels itself before returning', () => {
+  let $value = atom(0)
+  let cleanups = 0
+  let cancel = effect($value, value => {
+    if (value === 0) return
+    cancel()
+    return () => {
+      cleanups += 1
+    }
+  })
+
+  $value.set(1)
+  strictEqual(cleanups, 1)
+  cancel()
+  strictEqual(cleanups, 1)
+})
