@@ -361,7 +361,7 @@ use `batched`. The only difference with `computed` is that it will wait until
 the end of a tick to update itself.
 
 ```ts
-import { batched } from 'nanostores'
+import { atom, batched } from 'nanostores'
 
 const $sortBy = atom('id')
 const $categoryId = atom('')
@@ -373,7 +373,7 @@ export const $link = batched([$sortBy, $categoryId], (sortBy, categoryId) => {
 // `batched` will update only once even you changed two stores
 export function resetFilters() {
   $sortBy.set('date')
-  $categoryIdFilter.set('1')
+  $categoryId.set('1')
 }
 ```
 
