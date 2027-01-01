@@ -3,6 +3,7 @@ export const effect = (stores, callback) => {
 
   let unbinds = []
   let lastRunUnbind
+  let runId = 0
 
   let runCleanup = () => {
     let cleanup = lastRunUnbind
@@ -11,22 +12,32 @@ export const effect = (stores, callback) => {
   }
 
   let run = () => {
+    let id = ++runId
     runCleanup()
 
     let values = stores.map(store => store.get())
-    lastRunUnbind = callback(...values)
+    let cleanup = callback(...values)
+    // A nested run or cancellation can supersede this callback.
+    if (id === runId) {
+      lastRunUnbind = cleanup
+    } else if (cleanup) {
+      cleanup()
+    }
+  }
+
+  let unbind = () => {
+    runId++
+    unbinds.forEach(stop => stop())
+    runCleanup()
   }
 
   try {
     for (let store of stores) unbinds.push(store.listen(run))
     run()
   } catch (error) {
-    unbinds.forEach(unbind => unbind())
+    unbind()
     throw error
   }
 
-  return () => {
-    unbinds.forEach(unbind => unbind())
-    runCleanup()
-  }
+  return unbind
 }
