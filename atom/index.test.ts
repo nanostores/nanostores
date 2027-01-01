@@ -1014,3 +1014,42 @@ test('batch calls listener again for a store changed after its call', () => {
   unbindSetter()
 })
 
+
+
+test('rethrows falsy listener errors after draining and resets the queue', () => {
+  for (let run of [
+    (fn: () => void) => {
+      fn()
+    },
+    batch
+  ]) {
+    for (let error of [undefined, null, false, 0, '', NaN]) {
+      let $a = atom(0)
+      let $b = atom(0)
+      let seen: number[] = []
+      let didThrow = false
+      let caught: unknown
+      let unbind = $a.listen(() => {
+        // oxlint-disable-next-line typescript/only-throw-error -- Test JavaScript thrown values.
+        throw error
+      })
+      $a.listen(value => seen.push(value))
+      $b.listen(value => seen.push(value * 10))
+      try {
+        run(() => {
+          $a.set(1)
+        })
+      } catch (e) {
+        didThrow = true
+        caught = e
+      }
+      equal(didThrow, true, `error ${String(error)}`)
+      equal(Object.is(caught, error), true)
+      deepStrictEqual(seen, [1])
+      unbind()
+      $a.set(2)
+      $b.set(3)
+      deepStrictEqual(seen, [1, 2, 30])
+    }
+  }
+})
